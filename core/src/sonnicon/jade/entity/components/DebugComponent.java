@@ -7,6 +7,9 @@ import sonnicon.jade.content.Content;
 import sonnicon.jade.entity.Entity;
 import sonnicon.jade.entity.components.player.PlayerControlComponent;
 import sonnicon.jade.entity.components.world.CollisionComponent;
+import sonnicon.jade.game.Clock;
+import sonnicon.jade.game.actions.Actions;
+import sonnicon.jade.game.actions.CollisionMoveAction;
 import sonnicon.jade.game.collision.CircleCollider;
 import sonnicon.jade.game.collision.RectangleCollider;
 import sonnicon.jade.graphics.IRenderable;
@@ -39,8 +42,36 @@ public class DebugComponent extends Component implements IRenderable {
 
             numTexts = 0;
 
-            int s = PlayerControlComponent.getEntity().getComponent(CollisionComponent.class).quadtrees.size();
+            Entity player = PlayerControlComponent.getEntity();
+            int s = player.getComponent(CollisionComponent.class).quadtrees.size();
             writeText("Player Quadtrees: " + s, b);
+
+            writeText("Player X: " + player.getX(), b);
+            writeText("Player Y: " + player.getY(), b);
+            writeText("Player vX: " + player.getVelocityX(), b);
+            writeText("Player vY: " + player.getVelocityY(), b);
+            writeText("Player aX: " + player.getAccelerationX(), b);
+            writeText("Player aY: " + player.getAccelerationY(), b);
+
+            writeText("[CMA]", b);
+            CollisionMoveAction cma = (CollisionMoveAction) Actions.actionsList.stream().filter(a -> a instanceof CollisionMoveAction).findAny().orElse(null);
+            writeText("active: " + (cma != null), b);
+            if (cma != null) {
+                writeText("progress: " + Math.round(cma.getProgressPercent() * 100f) + "% " + (Math.round(cma.getProgressTicks(Clock.getTickNum()) * 10f) / 10f) + "t", b);
+                writeText("deltaX: " + cma.getDeltaX(Clock.getTickNum()), b);
+                writeText("deltaY: " + cma.getDeltaY(Clock.getTickNum()), b);
+                float t = cma.getProgressTicks(Clock.getTickNum());
+                writeText("live velX: " + cma.getInterpVel(t, cma.vX, cma.aX), b);
+                writeText("live velY: " + cma.getInterpVel(t, cma.vY, cma.aY), b);
+
+                writeText("timeX: " + cma.getInterpTime(cma.vX, cma.aX), b);
+                writeText("timeY : " + cma.getInterpTime(cma.vY, cma.aY), b);
+            }
+            writeText("", b);
+            writeText("Actions:", b);
+            for (Actions.Action a : Actions.actionsList) {
+                writeText(a.toString(), b);
+            }
         }
 
         public void writeText(String text, SpriteBatch batch) {
@@ -93,7 +124,7 @@ public class DebugComponent extends Component implements IRenderable {
                 RectangleCollider col = (RectangleCollider) c.collider;
                 b.draw(Textures.atlasFindRegion("debug-boundSquare"),
                         col.getX() - col.getWidth() / 2f, col.getY() - col.getHeight() / 2f,
-                        col.getWidth(), col.getHeight(), col.getRotation());
+                        col.getWidth(), col.getHeight(), col.getR());
             }
 
 

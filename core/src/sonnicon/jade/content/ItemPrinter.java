@@ -33,7 +33,7 @@ public class ItemPrinter {
                         Textures.atlasFindDrawable("item-debug")),
                 new StorageComponent(new EntityStorage()),
                 new UseFunctionComponent((Entity user, Float x, Float y) -> {
-                    user.moveTo(x, y);
+                    user.moveTo(x, y, 0f);
                     return true;
                 })
         );
@@ -50,8 +50,9 @@ public class ItemPrinter {
                 new StorableComponent("collision move to", "move to somewhere in 3f time",
                         Textures.atlasFindDrawable("debug-redbox")),
                 new UseFunctionComponent((Entity user, Float x, Float y) -> {
+                    user.addVelocity(x - user.getX(), y - user.getY(), 0f);
                     Actions.obtain(CollisionMoveAction.class)
-                            .set(user, x - user.getX(), y - user.getY(), 0f)
+                            .set(user)
                             .setDuration(3f).start();
                     LineParticle lp = Jade.renderer.particles.createParticle(LineParticle.class,
                             user.getX(), user.getY());
@@ -89,7 +90,7 @@ public class ItemPrinter {
                     for (int i = -64; i <= 64; i += 2) {
                         for (int j = -64; j <= 64; j += 2) {
                             Collider collider = new RectangleCollider(1f);
-                            collider.moveTo(x + i, y + j);
+                            collider.moveTo(x + i, y + j, 0f);
                             if (!chunk.collisionTree.anyElementsIntersect(collider)) {
                                 CrossParticle p = Jade.renderer.particles.createParticle(CrossParticle.class,
                                         collider.getX(), collider.getY());

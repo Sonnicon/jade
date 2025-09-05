@@ -1,5 +1,6 @@
 package sonnicon.jade.util;
 
+import com.badlogic.gdx.math.Vector2;
 import sonnicon.jade.game.IPosition;
 
 import java.util.function.Consumer;
@@ -33,16 +34,24 @@ public class Directions {
     public static final byte NONE = (byte) 0;
     public static final byte ALL = CARDINAL | DIAGONAL;
 
-    public static boolean is(byte dir1, byte dir2) {
-        return (dir1 & dir2) != 0;
+    // Any direction provided is present
+    public static boolean isAny(byte direction, byte query) {
+        return (direction & query) != 0;
     }
 
+    // All directions provided are present
+    public static boolean isAll(byte direction, byte query) {
+        return (direction & query) == query;
+    }
+
+    // Iterate cardinal directions
     public static void cardinals(Consumer<Byte> cons) {
         for (byte i = 0; i < 8; i += 2) {
             cons.accept((byte) (1 << i));
         }
     }
 
+    // Iterate cardinal directions (offsets)
     public static void cardinals(Consumer2<Integer, Integer> cons) {
         cons.apply(0, 1);
         cons.apply(1, 0);
@@ -50,6 +59,7 @@ public class Directions {
         cons.apply(-1, 0);
     }
 
+    // Iterate all 8 directions
     public static void round(Consumer<Byte> cons) {
         for (byte i = 0; i < 8; i++) {
             cons.accept((byte) (1 << i));
@@ -57,18 +67,18 @@ public class Directions {
     }
 
     public static byte directionX(byte direction) {
-        if (is(direction, Directions.EASTWARD)) {
+        if (isAny(direction, Directions.EASTWARD)) {
             return 1;
-        } else if (is(direction, Directions.WESTWARD)) {
+        } else if (isAny(direction, Directions.WESTWARD)) {
             return -1;
         }
         return 0;
     }
 
     public static byte directionY(byte direction) {
-        if (is(direction, Directions.NORTHWARD)) {
+        if (isAny(direction, Directions.NORTHWARD)) {
             return 1;
-        } else if (is(direction, Directions.SOUTHWARD)) {
+        } else if (isAny(direction, Directions.SOUTHWARD)) {
             return -1;
         }
         return 0;
@@ -145,6 +155,10 @@ public class Directions {
         return relate(from.getX(), from.getY(), toX, toY);
     }
 
+    public static byte relate(float dx, float dy) {
+        return relate(0f, 0f, dx, dy);
+    }
+
     public static float magnitude(byte direction, float x, float y) {
         return x * directionX(direction) + y * directionY(direction);
     }
@@ -158,10 +172,10 @@ public class Directions {
 
     public static byte toCompact(byte direction) {
         byte result = 0;
-        if ((direction & NORTHWARD) != 0) result |= 1;
-        if ((direction & EASTWARD) != 0) result |= 1 << 1;
-        if ((direction & SOUTHWARD) != 0) result |= 1 << 2;
-        if ((direction & WESTWARD) != 0) result |= 1 << 3;
+        if (isAny(direction, NORTHWARD)) result |= 1;
+        if (isAny(direction, EASTWARD)) result |= 1 << 1;
+        if (isAny(direction, SOUTHWARD)) result |= 1 << 2;
+        if (isAny(direction, WESTWARD)) result |= 1 << 3;
         return result;
     }
 
@@ -176,18 +190,22 @@ public class Directions {
 
     public static String toString(byte direction) {
         StringBuilder result = new StringBuilder();
-        if (is(direction, Directions.NORTH)) result.append("N ");
-        if (is(direction, Directions.NORTHEAST)) result.append("NE ");
-        if (is(direction, Directions.EAST)) result.append("E ");
-        if (is(direction, Directions.SOUTHEAST)) result.append("SE ");
-        if (is(direction, Directions.SOUTH)) result.append("S ");
-        if (is(direction, Directions.SOUTHWEST)) result.append("SW ");
-        if (is(direction, Directions.WEST)) result.append("W ");
-        if (is(direction, Directions.NORTHWEST)) result.append("NW ");
+        if (isAny(direction, Directions.NORTH)) result.append("N ");
+        if (isAny(direction, Directions.NORTHEAST)) result.append("NE ");
+        if (isAny(direction, Directions.EAST)) result.append("E ");
+        if (isAny(direction, Directions.SOUTHEAST)) result.append("SE ");
+        if (isAny(direction, Directions.SOUTH)) result.append("S ");
+        if (isAny(direction, Directions.SOUTHWEST)) result.append("SW ");
+        if (isAny(direction, Directions.WEST)) result.append("W ");
+        if (isAny(direction, Directions.NORTHWEST)) result.append("NW ");
         return result.toString().trim();
     }
 
     public static byte cardinalize(byte direction) {
         return (byte) ((direction | rotate(direction, (byte) -1) | rotate(direction, (byte) 1)) & Directions.CARDINAL);
+    }
+
+    public static Vector2 add(Vector2 vector, byte direction) {
+        return vector.add(directionX(direction), directionY(direction));
     }
 }

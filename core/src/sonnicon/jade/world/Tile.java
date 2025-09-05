@@ -73,7 +73,7 @@ public class Tile implements IDebuggable, IPosition {
     }
 
     @Override
-    public float getRotation() {
+    public float getR() {
         return 0f;
     }
 

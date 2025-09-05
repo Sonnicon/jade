@@ -45,14 +45,14 @@ public class Collisions implements Clock.IOnTick {
             // First, back to base positions
             for (ColliderMoveSchedule schedule : schedules) {
                 Collider collider = schedule.getCollider(clockTime);
-                collider.moveTo(schedule.getEntity());
-                collider.rotateTo(schedule.getEntity());
+                collider.moveTo(schedule.getMovable());
             }
             // Then, add all deltas
             for (ColliderMoveSchedule schedule : schedules) {
-                Collider collider = schedule.getCollider(clockTime);
-                collider.moveBy(schedule.getDeltaX(clockTime), schedule.getDeltaY(clockTime));
-                collider.rotateBy(schedule.getDeltaRotation(clockTime));
+                schedule.getCollider(clockTime).moveBy(
+                        schedule.getDeltaX(clockTime),
+                        schedule.getDeltaY(clockTime),
+                        schedule.getDeltaR(clockTime));
             }
 
             // Check collision
@@ -81,8 +81,7 @@ public class Collisions implements Clock.IOnTick {
 
         for (ColliderMoveSchedule schedule : schedules) {
             Collider collider = schedule.getCollider(Clock.getTickNum());
-            collider.moveTo(schedule.getEntity());
-            collider.rotateTo(schedule.getEntity());
+            collider.moveTo(schedule.getMovable());
         }
     }
 
@@ -94,12 +93,11 @@ public class Collisions implements Clock.IOnTick {
         schedules.remove(schedule);
     }
 
-    public static boolean collisionAt(Collider collider, float dx, float dy, float drotation) {
+    public static boolean collisionAt(Collider collider, float dx, float dy, float dr) {
         float oldX = collider.getX();
         float oldY = collider.getY();
-        float oldRotation = collider.getRotation();
-        collider.moveBy(dx, dy);
-        collider.rotateBy(drotation);
+        float oldR = collider.getR();
+        collider.moveBy(dx, dy, dr);
         TEMP_CHUNKS2.clear();
         collider.containingChunks(TEMP_CHUNKS2);
         boolean collided = false;
@@ -109,8 +107,7 @@ public class Collisions implements Clock.IOnTick {
                 break;
             }
         }
-        collider.moveTo(oldX, oldY);
-        collider.rotateTo(oldRotation);
+        collider.moveTo(oldX, oldY, oldR);
         return collided;
     }
 }

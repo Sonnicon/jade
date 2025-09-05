@@ -16,6 +16,7 @@ public class Actions implements Clock.IOnTick, Clock.IOnFrame, IDebuggable {
 
     public static Actions actions;
     // Time of nearest interruption
+    //todo move it to the clock
     public static float interruption = Float.POSITIVE_INFINITY;
 
     public static void init() {
@@ -50,7 +51,11 @@ public class Actions implements Clock.IOnTick, Clock.IOnFrame, IDebuggable {
             }
         }
 
-        newActions.forEach(Action::start);
+        for (Action action : newActions) {
+            action.timeStart = Clock.getTickNum();
+            actionsList.add(action);
+            action.onStart();
+        }
         newActions.clear();
 
         if (Clock.getTickNum() >= interruption) {
@@ -82,6 +87,15 @@ public class Actions implements Clock.IOnTick, Clock.IOnFrame, IDebuggable {
         }
     }
 
+    //todo move these two to clock too
+    public static void interruptClock(float tickNum) {
+        interruption = Math.min(tickNum, interruption);
+    }
+
+    public static void interruptClock() {
+        interruptClock(Clock.getTickNum());
+    }
+
     // You are not allowed to keep or re-use these
     public abstract static class Action implements IDebuggable, ObjectPool.IPooledObject {
         public float timeStart;
@@ -106,18 +120,21 @@ public class Actions implements Clock.IOnTick, Clock.IOnFrame, IDebuggable {
             return this;
         }
 
-        public final float getProgress(float tickNum) {
-            return (tickNum - timeStart) / duration;
+        public final float getProgressPercent(float tickNum) {
+            return getProgressTicks(tickNum) / duration;
         }
 
-        public final float getProgress() {
-            return getProgress(Clock.getTickNum());
+        public final float getProgressTicks(float tickNum) {
+            return tickNum - timeStart;
+        }
+
+        public final float getProgressPercent() {
+            return getProgressPercent(Clock.getTickNum());
         }
 
         public final Action start() {
-            timeStart = Clock.getTickNum();
-            actionsList.add(this);
-            onStart();
+            Actions.newActions.add(this);
+            interruptClock();
             return this;
         }
 
@@ -141,14 +158,14 @@ public class Actions implements Clock.IOnTick, Clock.IOnFrame, IDebuggable {
         }
 
         public final void interrupt() {
-            assert (Actions.actionsList.contains(this));
-            interrupted = true;
+            interrupt(Clock.getTickNum());
         }
 
         public final void interrupt(float tickNum) {
-            interrupt();
             assert interruption >= Clock.getTickNum();
-            interruption = Math.min(tickNum, interruption);
+            assert (Actions.actionsList.contains(this));
+            interrupted = true;
+            interruptClock(tickNum);
         }
 
         protected final void freeRecursively() {
@@ -163,7 +180,15 @@ public class Actions implements Clock.IOnTick, Clock.IOnFrame, IDebuggable {
             return Utils.mapFrom(
                     "timeStart", timeStart,
                     "duration", duration,
+                    "interrupted", interrupted,
                     "then", then);
+        }
+
+        @Override
+        public String toString() {
+            return super.toString() + " (" +
+                    Math.round(getProgressPercent() * 100f) + "% " +
+                    (Math.round(getProgressTicks(Clock.getTickNum()) * 10f) / 10f) + "t)";
         }
     }
 }

@@ -89,8 +89,8 @@ public class Utils {
 
         Vector2 vec2 = pos2.getPosition(new Vector2());
         vec2.sub(pos1.getX(), pos1.getY());
-        float rotation1 = pos1.getRotation();
-        float rotation2 = pos2.getRotation();
+        float rotation1 = pos1.getR();
+        float rotation2 = pos2.getR();
         vec2.rotateDeg(rotation1);
 
         float rect1halfWidth = rect1.getWidth() / 2f;
@@ -103,7 +103,7 @@ public class Utils {
         byte edge1 = Directions.NONE;
         byte edge2 = Directions.NONE;
         for (int i = 0; i < 4; i++) {
-            if (Directions.is(edge1directions, (byte) (1 << (i * 2)))) {
+            if (Directions.isAny(edge1directions, (byte) (1 << (i * 2)))) {
                 if (edge1 == Directions.NONE) {
                     edge1 = (byte) (1 << (i * 2));
                 } else {
@@ -127,7 +127,7 @@ public class Utils {
 
                 byte edge = (i == 0) ? edge1 : edge2;
 
-                if (Directions.is(edge, Directions.HORIZONTAL)) {
+                if (Directions.isAny(edge, Directions.HORIZONTAL)) {
                     float projEdgeX = corner.x * Directions.directionX(edge);
                     isSeparatingAxis[i] = projEdgeX >= rect1halfWidth;
                 } else {
@@ -147,8 +147,8 @@ public class Utils {
     public static boolean isIntersectingAABB(IBoundRectangle rect1, IPosition pos1,
                                              IBoundRectangle rect2, IPosition pos2) {
         //todo handle 90/180/270
-        assert Math.abs(pos1.getRotation()) < 0.0001f;
-        assert Math.abs(pos2.getRotation()) < 0.0001f;
+        assert Math.abs(pos1.getR()) < 0.0001f;
+        assert Math.abs(pos2.getR()) < 0.0001f;
 
         return Math.abs(pos1.getX() - pos2.getX()) < (rect1.getWidth() + rect2.getWidth()) * 0.5f &&
                 Math.abs(pos1.getY() - pos2.getY()) < (rect1.getHeight() + rect2.getHeight()) * 0.5f;
@@ -156,7 +156,7 @@ public class Utils {
 
     public static boolean isIntersecting(IBoundRectangle rect1, IPosition pos1, IBoundRectangle rect2, IPosition pos2) {
         boolean collided;
-        if (Math.abs(pos1.getRotation()) < 0.0001f && Math.abs(pos2.getRotation()) < 0.0001f) {
+        if (Math.abs(pos1.getR()) < 0.0001f && Math.abs(pos2.getR()) < 0.0001f) {
             collided = isIntersectingAABB(rect1, pos1, rect2, pos2);
         } else {
             collided = isIntersectingHalfResult(rect1, pos1, rect2, pos2)
@@ -171,11 +171,11 @@ public class Utils {
             lp.setDest(pos2.getX(), pos2.getY());
             BoxParticle bp1 = Jade.renderer.particles.createParticle(BoxParticle.class, pos1.getX(), pos1.getY());
             bp1.setColor(drawColor);
-            bp1.setSize(rect1.getWidth(), rect1.getHeight(), pos1.getRotation());
+            bp1.setSize(rect1.getWidth(), rect1.getHeight(), pos1.getR());
             BoxParticle bp2 = Jade.renderer.particles.createParticle(BoxParticle.class, pos2.getX(), pos2.getY());
             bp2.setColor(drawColor);
-            bp2.setSize(rect2.getWidth(), rect2.getHeight(), pos2.getRotation());
-        } else {
+            bp2.setSize(rect2.getWidth(), rect2.getHeight(), pos2.getR());
+        } else if (false) {
             Color drawColor = Color.RED.cpy();
             LineParticle lp = Jade.renderer.particles.createParticle(LineParticle.class, pos1.getX(), pos1.getY());
             lp.color = drawColor;

@@ -51,8 +51,7 @@ public class CollisionComponent extends Component {
         CollisionComponent comp = e.getComponent(CollisionComponent.class);
         comp.quadtrees.forEach(q -> q.remove(comp.collider));
         comp.quadtrees.clear();
-        comp.collider.moveTo(e.getX(), e.getY());
-        comp.collider.rotateTo(e.getRotation());
+        comp.collider.moveTo(e);
         TEMP_CHUNKS1.clear();
         comp.collider.containingChunks(TEMP_CHUNKS1);
         for (Chunk c : TEMP_CHUNKS1) {

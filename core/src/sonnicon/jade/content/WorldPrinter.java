@@ -46,7 +46,7 @@ public class WorldPrinter {
                 new CollisionComponent(new RectangleCollider(96f, 16f))
         );
         redboxEntity.moveTo(location);
-        redboxEntity.rotateTo(45f);
+        redboxEntity.moveBy(0f, 0f, 45f);
         return redboxEntity;
     }
 }

@@ -2,9 +2,9 @@ package sonnicon.jade.entity.components.player;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.math.Vector2;
 import sonnicon.jade.Jade;
 import sonnicon.jade.content.Content;
-import sonnicon.jade.content.ItemPrinter;
 import sonnicon.jade.entity.Entity;
 import sonnicon.jade.entity.components.Component;
 import sonnicon.jade.entity.components.storage.StorageComponent;
@@ -31,7 +31,7 @@ public class KeyboardMovementComponent extends Component implements Clock.IOnFra
     private boolean pPressed = false;
     private boolean spacePressed = false;
 
-    private byte lastDir = Directions.ALL;
+    private Vector2 lastDir = new Vector2();
 
     private static final EventTypes.EntityMoveEvent onMove = (e) -> {
         ((CachedDrawBatch) RenderLayer.terrainTop.batch).invalidate();
@@ -77,10 +77,7 @@ public class KeyboardMovementComponent extends Component implements Clock.IOnFra
             pPressed = false;
         } else if (!pPressed && Gdx.input.isKeyPressed(Input.Keys.P)) {
             pPressed = true;
-            storageComponent.storage.addEntity(ItemPrinter.printWeaponDebug(null));
-            storageComponent.storage.addEntity(ItemPrinter.printItemRedbox(null));
-            storageComponent.storage.addEntity(ItemPrinter.printItemDebug(null));
-            storageComponent.storage.addEntity(ItemPrinter.printItemDots(null));
+
 
         }
 
@@ -94,28 +91,36 @@ public class KeyboardMovementComponent extends Component implements Clock.IOnFra
         }
         Clock.tick(100f);
 
-        //todo replace this wall slide code
-        byte reqDir = Directions.ALL;
-        if (!Gdx.input.isKeyPressed(Input.Keys.LEFT)) reqDir &= ~Directions.WESTWARD;
-        if (!Gdx.input.isKeyPressed(Input.Keys.RIGHT)) reqDir &= ~Directions.EASTWARD;
-        if (!Gdx.input.isKeyPressed(Input.Keys.DOWN)) reqDir &= ~Directions.SOUTHWARD;
-        if (!Gdx.input.isKeyPressed(Input.Keys.UP)) reqDir &= ~Directions.NORTHWARD;
+        //todo replace this allocation
+        Vector2 moveDir = new Vector2();
+        if (Gdx.input.isKeyPressed(Input.Keys.W)) Directions.add(moveDir, Directions.NORTH);
+        if (Gdx.input.isKeyPressed(Input.Keys.A)) Directions.add(moveDir, Directions.WEST);
+        if (Gdx.input.isKeyPressed(Input.Keys.S)) Directions.add(moveDir, Directions.SOUTH);
+        if (Gdx.input.isKeyPressed(Input.Keys.D)) Directions.add(moveDir, Directions.EAST);
+        moveDir.scl(32);
+
+        if (Vector2.dst2(moveDir.x, moveDir.y, lastDir.x, lastDir.y) > 0.1f) {
+            lastDir.set(moveDir);
 
 
-        if (reqDir != lastDir) {
-            lastDir = reqDir;
+            //todo add a constant acceleration here
+            //todo persistent action (permanent? auto-reschedule?)
 
-            Actions.actionsList.stream()
-                    .filter(a -> a instanceof CollisionMoveAction)
-                    .forEach(p -> p.interrupt(Clock.getTickNum()));
+            entity.setAcceleration(moveDir.x, moveDir.y, 0f);
 
-            if (!Directions.is(reqDir, Directions.NONE)) {
-                CollisionMoveAction cma = ObjectPool.obtain(CollisionMoveAction.class);
-                cma.set(entity, Directions.directionX(reqDir) * 24f, Directions.directionY(reqDir) * 24f, 0f);
-                cma.setDuration(0.6f);
-                cma.then(cma);
+            CollisionMoveAction cma = ObjectPool.obtain(CollisionMoveAction.class);
+            cma.set(entity);
+            if (Actions.actionsList.stream()
+                    .anyMatch(a -> a instanceof CollisionMoveAction)) {
+                Actions.actionsList.stream().filter(a -> a instanceof CollisionMoveAction).findFirst().get().interrupt();
+                cma.start();
+                return;
+            } else {
                 cma.start();
             }
+
+
+//            cma.start();
         }
 
 

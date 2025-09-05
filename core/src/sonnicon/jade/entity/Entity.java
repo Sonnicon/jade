@@ -4,7 +4,9 @@ import sonnicon.jade.EventGenerator;
 import sonnicon.jade.Jade;
 import sonnicon.jade.content.Content;
 import sonnicon.jade.entity.components.Component;
-import sonnicon.jade.game.IPositionMoving;
+import sonnicon.jade.game.IPositionVelocity;
+import sonnicon.jade.game.actions.Actions;
+import sonnicon.jade.game.actions.CollisionMoveAction;
 import sonnicon.jade.generated.EventTypes;
 import sonnicon.jade.util.*;
 import sonnicon.jade.world.Tile;
@@ -13,13 +15,14 @@ import sonnicon.jade.world.World;
 import java.util.*;
 import java.util.stream.Stream;
 
+//todo velocity change events
 @EventGenerator(id = "EntityComponentAdd", param = {Entity.class, Component.class}, label = {"entity", "component"})
 @EventGenerator(id = "EntityComponentRemove", param = {Entity.class, Component.class}, label = {"entity", "component"})
 @EventGenerator(id = "EntityTraitAdd", param = {Entity.class, Traits.Trait.class}, label = {"entity", "trait"})
 @EventGenerator(id = "EntityTraitRemove", param = {Entity.class, Traits.Trait.class}, label = {"entity", "trait"})
 @EventGenerator(id = "EntityMove", param = {Entity.class}, label = {"entity"})
 @EventGenerator(id = "EntityMoveTile", param = {Entity.class, Tile.class, Tile.class}, label = {"entity", "from", "dest"})
-public class Entity implements ICopyable, IComparable, IDebuggable, IPositionMoving {
+public class Entity implements ICopyable, IComparable, IDebuggable, IPositionVelocity {
     public HashMap<Class<? extends Component>, Component> components;
     public Traits traits;
     public final int id;
@@ -29,7 +32,10 @@ public class Entity implements ICopyable, IComparable, IDebuggable, IPositionMov
 
     protected float x = Float.NaN;
     protected float y = Float.NaN;
-    protected float rotation;
+    protected float r = Float.NaN;
+    protected float vx = 0f;
+    protected float vy = 0f;
+    protected float vr = 0f;
 
     public Entity() {
         components = new HashMap<>();
@@ -223,10 +229,11 @@ public class Entity implements ICopyable, IComparable, IDebuggable, IPositionMov
         return true;
     }
 
-    public void moveTo(float x, float y) {
+    public void moveTo(float x, float y, float r) {
         Tile tileBefore = getTile();
         this.x = x;
         this.y = y;
+        this.r = r;
 
         Tile tileAfter = getTile();
         if (tileBefore != tileAfter) {
@@ -242,10 +249,6 @@ public class Entity implements ICopyable, IComparable, IDebuggable, IPositionMov
         EventTypes.EntityMoveEvent.handle(events, this);
     }
 
-    public void moveBy(float x, float y) {
-        moveTo(this.x + x, this.y + y);
-    }
-
     @Override
     public float getX() {
         return x;
@@ -256,8 +259,8 @@ public class Entity implements ICopyable, IComparable, IDebuggable, IPositionMov
         return y;
     }
 
-    public float getRotation() {
-        return rotation;
+    public float getR() {
+        return r;
     }
 
     @Override
@@ -266,13 +269,6 @@ public class Entity implements ICopyable, IComparable, IDebuggable, IPositionMov
         return Content.world;
     }
 
-    public boolean rotateTo(float degrees) {
-        this.rotation = Utils.normalizeAngle(degrees);
-        EventTypes.EntityMoveEvent.handle(events, this);
-        return true;
-    }
-
-
     @Override
     public Map<Object, Object> debugProperties() {
         return Utils.mapFrom(
@@ -280,8 +276,9 @@ public class Entity implements ICopyable, IComparable, IDebuggable, IPositionMov
                 "traits", traits,
                 "id", id,
                 "events", events,
-                "getX", getX(), "getY", getY(),
-                "getRotation", getRotation());
+                "getX", getX(), "getY", getY(), "getR", getR(),
+                "getVelocityX", getVelocityX(), "getVelocityY", getVelocityY(), "getVelocityR", getVelocityR(),
+                "getAccelerationX", getAccelerationX(), "getAccelerationY", getAccelerationY(), "getAccelerationR", getAccelerationR());
     }
 
     @Override
@@ -292,9 +289,62 @@ public class Entity implements ICopyable, IComparable, IDebuggable, IPositionMov
     @Override
     public Map<Object, Runnable> debugActions() {
         return Utils.mapFrom(
-                "Move to null", (Runnable) () -> moveTo(Float.NaN, Float.NaN),
-                "Move to camera", (Runnable) () -> moveTo(Jade.renderer.camera.position),
-                "Rotate 15 Clockwise", (Runnable) () -> rotateBy(15f)
+                "Move to null", (Runnable) () -> moveTo(Float.NaN, Float.NaN, Float.NaN),
+                "Move to camera", (Runnable) () -> moveTo(Jade.renderer.camera.position, 0f),
+                "Zero Velocity", (Runnable) () -> setVelocity(0f, 0f, 0f),
+                "Rotate 15 Clockwise", (Runnable) () -> moveBy(0f, 0f, 15f)
         );
+    }
+
+    @Override
+    public float getVelocityX() {
+        return vx;
+    }
+
+    @Override
+    public float getVelocityY() {
+        return vy;
+    }
+
+    @Override
+    public float getVelocityR() {
+        return vr;
+    }
+
+    @Override
+    public void setVelocity(float x, float y, float z) {
+        this.vx = x;
+        this.vy = y;
+        this.vr = z;
+    }
+
+    //todo interrupt when you change this?
+    //todo clean up
+    protected float ax = 0f;
+    protected float ay = 0f;
+    protected float ar = 0f;
+
+    public void setAcceleration(float x, float y, float r) {
+        Actions.actionsList.stream().filter(a -> a instanceof CollisionMoveAction)
+                .forEach(Actions.Action::interrupt);
+        this.ax = x;
+        this.ay = y;
+        this.ar = r;
+    }
+
+    @Override
+    public float getAccelerationX() {
+        return ax;
+    }
+
+    @Override
+    public float getAccelerationY() {
+        return ay;
+    }
+
+    //todo interrupt when you change this?
+    @Override
+    public float getAccelerationR() {
+        return ar;
     }
 }

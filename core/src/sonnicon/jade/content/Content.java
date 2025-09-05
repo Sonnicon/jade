@@ -17,7 +17,6 @@ import sonnicon.jade.world.World;
 public class Content {
     public static World world;
     public static ViewOverlay viewOverlay;
-    public static Entity targetEntity;
     //todo this is temporary
     public static Entity swordEntity;
 
@@ -38,7 +37,6 @@ public class Content {
     public static void create() {
         Jade.renderer.particles = new ParticleEngine(Jade.renderer);
         viewOverlay = new ViewOverlay(240);
-        targetEntity = ControlPrinter.targetEntity();
 
         world = new World();
         for (int i = 0; i < 4; i++) {

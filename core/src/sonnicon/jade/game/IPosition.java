@@ -18,7 +18,7 @@ public interface IPosition {
     /**
      * @return Clockwise rotation from vertical up.
      */
-    float getRotation();
+    float getR();
 
     /**
      * @return Tile containing center of this object.

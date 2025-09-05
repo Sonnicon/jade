@@ -34,6 +34,11 @@ public class CharacterPrinter {
 
         storage.capacity = EntitySize.huge.value * 40;
 
+        storage.addEntity(ItemPrinter.printWeaponDebug(null));
+        storage.addEntity(ItemPrinter.printItemRedbox(null));
+        storage.addEntity(ItemPrinter.printItemDebug(null));
+        storage.addEntity(ItemPrinter.printItemDots(null));
+
         result.addComponents(
                 storageComponent,
                 new KeyboardMovementComponent());

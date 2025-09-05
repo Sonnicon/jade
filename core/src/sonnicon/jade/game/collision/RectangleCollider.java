@@ -42,7 +42,7 @@ public class RectangleCollider extends Collider implements IBoundRectangle {
         return Utils.mapFrom(
                 "visualise", (Runnable) () -> {
                     BoxParticle bp1 = Jade.renderer.particles.createParticle(BoxParticle.class, getX(), getY());
-                    bp1.setSize(getWidth(), getHeight(), getRotation());
+                    bp1.setSize(getWidth(), getHeight(), getR());
                     bp1.lifetime = 10f;
                 }
         );

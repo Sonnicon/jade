@@ -141,7 +141,7 @@ public class WallDrawComponent extends ChunkDrawComponent {
         TextureRegion region = textures.getDrawable().getRegion();
 
 
-        if (Directions.is(playerDir, Directions.SOUTHWARD) && !Directions.is(nearbyWalls, Directions.SOUTH)) {
+        if (Directions.isAny(playerDir, Directions.SOUTHWARD) && !Directions.isAny(nearbyWalls, Directions.SOUTH)) {
             b.draw(region,
                     bx1, by1,
                     tx1, ty1,
@@ -149,7 +149,7 @@ public class WallDrawComponent extends ChunkDrawComponent {
                     bx2, by1);
         }
 
-        if (Directions.is(playerDir, Directions.WESTWARD) && !Directions.is(nearbyWalls, Directions.WEST)) {
+        if (Directions.isAny(playerDir, Directions.WESTWARD) && !Directions.isAny(nearbyWalls, Directions.WEST)) {
             b.draw(region,
                     bx1, by2,
                     tx1, ty2,
@@ -157,7 +157,7 @@ public class WallDrawComponent extends ChunkDrawComponent {
                     bx1, by1);
         }
 
-        if (Directions.is(playerDir, Directions.NORTHWARD) && !Directions.is(nearbyWalls, Directions.NORTH)) {
+        if (Directions.isAny(playerDir, Directions.NORTHWARD) && !Directions.isAny(nearbyWalls, Directions.NORTH)) {
             b.draw(region,
                     bx2, by2,
                     tx2, ty2,
@@ -165,7 +165,7 @@ public class WallDrawComponent extends ChunkDrawComponent {
                     bx1, by2);
         }
 
-        if (Directions.is(playerDir, Directions.EASTWARD) && !Directions.is(nearbyWalls, Directions.EAST)) {
+        if (Directions.isAny(playerDir, Directions.EASTWARD) && !Directions.isAny(nearbyWalls, Directions.EAST)) {
             b.draw(region,
                     bx2, by1,
                     tx2, ty1,

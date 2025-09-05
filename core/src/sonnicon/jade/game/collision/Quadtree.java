@@ -134,8 +134,8 @@ public class Quadtree implements IPosition, IBoundSquare, IHitbox, IDebuggable {
     }
 
     @Override
-    public float getRotation() {
-        return 0;
+    public float getR() {
+        return 0f;
     }
 
     @Override

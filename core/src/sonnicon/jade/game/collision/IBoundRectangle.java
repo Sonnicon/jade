@@ -13,7 +13,7 @@ public interface IBoundRectangle extends IBound {
 
     default boolean containsPoint(IPosition pos, float otherX, float otherY) {
         Vector2 otherVec = new Vector2(otherX, otherY);
-        otherVec.rotateDeg(-pos.getRotation());
+        otherVec.rotateDeg(-pos.getR());
 
         float halfWidth = getWidth() / 2f;
         float halfHeight = getHeight() / 2f;
@@ -33,7 +33,7 @@ public interface IBoundRectangle extends IBound {
     default boolean intersects(IPosition pos, IBoundCircle otherBound, IPosition otherPos) {
         //todo allocations
         Vector2 otherVec = otherPos.getPosition(new Vector2());
-        otherVec.rotateDeg(-pos.getRotation());
+        otherVec.rotateDeg(-pos.getR());
 
         float halfWidth = getWidth() / 2;
         float halfHeight = getHeight() / 2;

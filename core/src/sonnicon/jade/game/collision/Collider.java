@@ -1,7 +1,6 @@
 package sonnicon.jade.game.collision;
 
 import sonnicon.jade.content.Content;
-import sonnicon.jade.game.Clock;
 import sonnicon.jade.game.IPosition;
 import sonnicon.jade.game.IPositionMoving;
 import sonnicon.jade.util.IDebuggable;
@@ -14,9 +13,7 @@ import java.util.Arrays;
 import java.util.Map;
 
 public abstract class Collider implements IPositionMoving, IHitbox, IDebuggable {
-    protected float x;
-    protected float y;
-    protected float rotation;
+    protected float x, y, r;
 
     private static final ArrayList<Chunk> TEMP_SEARCHLIST = new ArrayList<>();
 
@@ -31,8 +28,8 @@ public abstract class Collider implements IPositionMoving, IHitbox, IDebuggable 
     }
 
     @Override
-    public float getRotation() {
-        return rotation;
+    public float getR() {
+        return r;
     }
 
     @Override
@@ -42,15 +39,10 @@ public abstract class Collider implements IPositionMoving, IHitbox, IDebuggable 
     }
 
     @Override
-    public void moveTo(float x, float y) {
+    public void moveTo(float x, float y, float r) {
         this.x = x;
         this.y = y;
-    }
-
-    @Override
-    public boolean rotateTo(float degrees) {
-        rotation = degrees;
-        return true;
+        this.r = r;
     }
 
     public boolean containsPoint(float otherX, float otherY) {
@@ -94,7 +86,7 @@ public abstract class Collider implements IPositionMoving, IHitbox, IDebuggable 
         return Utils.mapFrom(
                 "x", getX(),
                 "y", getY(),
-                "rotation", getRotation(),
+                "r", getR(),
                 "world", getWorld(),
                 "containingChunks", containingChunks(new ArrayList<>())
         );

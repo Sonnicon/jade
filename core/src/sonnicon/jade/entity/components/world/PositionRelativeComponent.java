@@ -8,7 +8,7 @@ import sonnicon.jade.generated.EventTypes;
 public class PositionRelativeComponent extends Component {
     protected float x = 0f;
     protected float y = 0f;
-    protected float rotation = 0f;
+    protected float r = 0f;
 
     protected Entity binding;
     // Kept inactive while component is not assigned to an entity
@@ -17,7 +17,7 @@ public class PositionRelativeComponent extends Component {
 
     private float lastEntityX;
     private float lastEntityY;
-    private float lastEntityRotation;
+    private float lastEntityR;
 
     @Override
     public void addToEntity(Entity entity) {
@@ -56,38 +56,37 @@ public class PositionRelativeComponent extends Component {
     protected void onBindingMoved() {
         if (binding == null || entity == null) return;
 
-        float bindingRotation = binding.getRotation();
+        float bindingRotation = binding.getR();
         float sin = MathUtils.sinDeg(bindingRotation);
         float cos = MathUtils.cosDeg(bindingRotation);
 
         float newX = binding.getX() + (x * cos + y * sin);
         float newY = binding.getY() + (x * -sin + y * cos);
-        float newRotation = bindingRotation + rotation;
+        float newR = bindingRotation + r;
 
         lastEntityX = newX;
         lastEntityY = newY;
-        lastEntityRotation = newRotation;
-        entity.moveTo(newX, newY);
-        entity.rotateTo(newRotation);
+        lastEntityR = newR;
+        entity.moveTo(newX, newY, newR);
     }
 
     protected void onEntityMoved() {
         if (binding == null || entity == null) return;
 
-        float bindingRotation = binding.getRotation();
+        float bindingRotation = binding.getR();
         float sin = MathUtils.sinDeg(bindingRotation);
         float cos = MathUtils.cosDeg(bindingRotation);
 
         float eX = entity.getX();
         float eY = entity.getY();
-        float eRotation = entity.getRotation();
+        float eRotation = entity.getR();
 
         //todo get rid of this
-        if (eX == lastEntityX && eY == lastEntityY && eRotation == lastEntityRotation) return;
+        if (eX == lastEntityX && eY == lastEntityY && eRotation == lastEntityR) return;
 
         this.x = (eX * cos + eY * -sin) - binding.getX();
         this.y = (eX * sin + eY * cos) - binding.getY();
-        this.rotation = eRotation - bindingRotation;
+        this.r = eRotation - bindingRotation;
 
     }
 
@@ -97,6 +96,10 @@ public class PositionRelativeComponent extends Component {
 
     public float getOffsetY() {
         return y;
+    }
+
+    public float getOffsetR() {
+        return r;
     }
 
     public Entity getBinding() {

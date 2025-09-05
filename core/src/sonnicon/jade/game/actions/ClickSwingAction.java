@@ -31,7 +31,7 @@ public class ClickSwingAction extends Actions.Action implements IRenderable {
         this.weaponLength = weaponLength;
         this.swingTarget.set(targetX, targetY);
 
-        reachRange = 96f;
+        reachRange = 116f;
         speedMoveScale = 96f;
         speedRotateScale = 180f;
         return this;
@@ -41,10 +41,10 @@ public class ClickSwingAction extends Actions.Action implements IRenderable {
     @Override
     public void onStart() {
         Jade.renderer.addRenderable(this, RenderLayer.overfow);
-        precalculateTrajectory(weapon.getX(), weapon.getY(), weapon.getRotation());
+        precalculateTrajectory(weapon.getX(), weapon.getY(), weapon.getR());
     }
 
-    protected void precalculateTrajectory(float fromX, float fromY, float fromRotation) {
+    protected void precalculateTrajectory(float fromX, float fromY, float fromR) {
         //todo swinger by parameter
         Entity entityOrigin = PlayerControlComponent.getEntity();
         entityOrigin.getPosition(TEMP_VECTOR);
@@ -54,14 +54,14 @@ public class ClickSwingAction extends Actions.Action implements IRenderable {
         swingTarget.clamp(weaponLength, reachRange);
         swingTarget.add(TEMP_VECTOR);
         // Prepare interpolator
-        interpolator.set(TEMP_VECTOR.x, TEMP_VECTOR.y, fromX, fromY, fromRotation, weaponLength, swingTarget.x, swingTarget.y);
+        interpolator.set(TEMP_VECTOR.x, TEMP_VECTOR.y, fromX, fromY, fromR, weaponLength, swingTarget.x, swingTarget.y);
 
         // Duration for moving
-        float timeMove = interpolator.getLength() / speedMoveScale;
+        float timeMove = interpolator.getMoveLength() / speedMoveScale;
         // Duration for rotating
         float distanceFromOrigin = TEMP_VECTOR.scl(-1f).add(swingTarget).len();
         float rotationRate = Interpolation.pow2Out.apply(MathUtils.clamp(1f - distanceFromOrigin / 96f, 0f, 1f)) * 0.4f + 0.6f;
-        float rotationAngle = Utils.lengthDeg(interpolator.startRotation, interpolator.endRotation);
+        float rotationAngle = Utils.lengthDeg(interpolator.startR, interpolator.endR);
         float timeRotate = Math.abs(rotationAngle / (speedRotateScale * rotationRate));
         // Low rotation makes moving faster (for thrusts)
         float thrustDiscount = MathUtils.clamp((5f - rotationAngle) / 5f, 0f, 0.2f);
@@ -71,7 +71,7 @@ public class ClickSwingAction extends Actions.Action implements IRenderable {
     }
 
     protected float curveRotateProgress(float progress) {
-        if (Math.abs(interpolator.getRotationLength()) < 45f || interpolator.getLength() < 48f) {
+        if (Math.abs(interpolator.getRotateLength()) < 45f || interpolator.getMoveLength() < 48f) {
             return Interpolation.pow2In.apply(progress);
         } else {
             return Interpolation.swingIn.apply(progress);
@@ -86,10 +86,11 @@ public class ClickSwingAction extends Actions.Action implements IRenderable {
     public void onFinish() {
         PositionRelativeComponent relativeComponent = weapon.getComponent(PositionRelativeComponent.class);
         if (relativeComponent == null) return;
+        //todo stop this absolute positioning stuff
         float x = interpolator.interpolateX(1f) - relativeComponent.getOffsetX();
         float y = interpolator.interpolateY(1f) - relativeComponent.getOffsetY();
-        weapon.moveBy(x, y);
-        weapon.rotateTo(interpolator.endRotation);
+        float r = interpolator.endR - relativeComponent.getOffsetR();
+        weapon.moveBy(x, y, r);
         Jade.renderer.removeRenderable(this);
     }
 
@@ -104,13 +105,14 @@ public class ClickSwingAction extends Actions.Action implements IRenderable {
         PositionRelativeComponent relativeComponent = weapon.getComponent(PositionRelativeComponent.class);
         if (relativeComponent == null) return;
 
-        float progress = getProgress();
+        float progress = getProgressPercent();
         float curveMove = curveMoveProgress(progress);
         float curveRotate = curveRotateProgress(progress);
 
-        weapon.moveBy(interpolator.interpolateX(curveMove) - relativeComponent.getOffsetX(),
-                interpolator.interpolateY(curveMove) - relativeComponent.getOffsetY());
-        weapon.rotateTo(interpolator.interpolateRotation(curveRotate));
+        weapon.moveBy(
+                interpolator.interpolateX(curveMove) - relativeComponent.getOffsetX(),
+                interpolator.interpolateY(curveMove) - relativeComponent.getOffsetY(),
+                interpolator.interpolateR(curveRotate) - relativeComponent.getOffsetR());
     }
 
     @Override
@@ -118,16 +120,16 @@ public class ClickSwingAction extends Actions.Action implements IRenderable {
         PositionRelativeComponent relativeComponent = weapon.getComponent(PositionRelativeComponent.class);
         if (relativeComponent == null) return;
 
-        float progress = getProgress();
+        float progress = getProgressPercent();
         float curveMove = curveMoveProgress(progress);
         float curveRotate = curveRotateProgress(progress);
 
         //todo simultaneous movement
         //todo (i know it's not quite right as is)
+        //todo stop this absolute positioning stuff
         float x = interpolator.interpolateX(curveMove) - relativeComponent.getOffsetX();
         float y = interpolator.interpolateY(curveMove) - relativeComponent.getOffsetY();
-        weapon.moveBy(x, y);
-        weapon.rotateTo(interpolator.interpolateRotation(curveRotate));
+        weapon.moveBy(x, y, interpolator.interpolateR(curveRotate));
     }
 
     @Override
@@ -153,7 +155,7 @@ public class ClickSwingAction extends Actions.Action implements IRenderable {
             nextAction.precalculateTrajectory(
                     interpolator.endMidX + relx,
                     interpolator.endMidY + rely,
-                    interpolator.endRotation);
+                    interpolator.endR);
             nextAction.drawInterpolation(relx, rely, 0.5f, false, layer);
         }
 
@@ -164,12 +166,12 @@ public class ClickSwingAction extends Actions.Action implements IRenderable {
         for (float progress = 0f; progress < 1f; progress += duration / 500f) {
             Vector2 direction = new Vector2(1f, 0f);
             float smoothRotate;
-            if (Math.abs(interpolator.getRotationLength()) < 45f || interpolator.getLength() < 48f) {
+            if (Math.abs(interpolator.getRotateLength()) < 45f || interpolator.getMoveLength() < 48f) {
                 smoothRotate = Interpolation.pow2In.apply(progress);
             } else {
                 smoothRotate = Interpolation.swingIn.apply(progress);
             }
-            direction.setAngleDeg(90f - interpolator.interpolateRotation(smoothRotate));
+            direction.setAngleDeg(90f - interpolator.interpolateR(smoothRotate));
             direction.setLength(24f);
             float smoothMove = Interpolation.pow4In.apply(progress);
             float posx = interpolator.interpolateX(smoothMove) + relx;

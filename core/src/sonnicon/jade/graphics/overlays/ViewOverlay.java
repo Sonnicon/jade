@@ -47,14 +47,9 @@ public class ViewOverlay implements IRenderable, IDebuggable, IPositionMoving {
     }
 
     @Override
-    public void moveTo(float x, float y) {
+    public void moveTo(float x, float y, float r) {
         this.x = x;
         this.y = y;
-    }
-
-    @Override
-    public boolean rotateTo(float degrees) {
-        return false;
     }
 
     private void create() {
@@ -120,8 +115,8 @@ public class ViewOverlay implements IRenderable, IDebuggable, IPositionMoving {
     }
 
     @Override
-    public float getRotation() {
-        return 0;
+    public float getR() {
+        return Float.NaN;
     }
 
     @Override

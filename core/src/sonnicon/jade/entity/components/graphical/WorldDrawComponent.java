@@ -50,7 +50,7 @@ public abstract class WorldDrawComponent extends Component implements IRenderabl
     public void render(GraphicsBatch batch, float delta, RenderLayer layer) {
 
         if (textures != null) {
-            float rotation = entity.getRotation();
+            float rotation = entity.getR();
             float drawWidth = width;
             float drawHeight = height;
             TextureRegion region = textures.getDrawable().getRegion();

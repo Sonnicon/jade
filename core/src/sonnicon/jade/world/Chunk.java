@@ -140,8 +140,8 @@ public class Chunk implements IRenderable, IDebuggable, IPosition {
     }
 
     @Override
-    public float getRotation() {
-        return 0;
+    public float getR() {
+        return 0f;
     }
 
     @Override
