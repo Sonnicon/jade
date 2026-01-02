@@ -93,13 +93,6 @@ public class Traits implements IDebuggable {
 
 
     public enum Trait {
-        // Other entities can't move to overlap with us if we have this
-        blockMovement,
-        // We can move to overlap with other entities, even those with blockMovement
-        incorporeal,
-        // Can be picked up //todo
-        stopPickup,
-        // Is currently being used, and can't be used again during same time
-        inUse
+        //todo we can use this for something
     }
 }

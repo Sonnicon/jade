@@ -15,6 +15,8 @@ public class ClickSwingComponent extends Component implements IUsable {
     protected boolean isSwinging = false;
     protected PositionRelativeComponent posRelative;
 
+
+
     public void startSwinging() {
         isSwinging = true;
         //todo remove

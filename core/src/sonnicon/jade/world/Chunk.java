@@ -1,8 +1,6 @@
 package sonnicon.jade.world;
 
 import sonnicon.jade.game.IPosition;
-import sonnicon.jade.game.collision.IBoundSquare;
-import sonnicon.jade.game.collision.Quadtree;
 import sonnicon.jade.graphics.IRenderable;
 import sonnicon.jade.graphics.RenderLayer;
 import sonnicon.jade.graphics.SubRenderer;
@@ -25,19 +23,14 @@ public class Chunk implements IRenderable, IDebuggable, IPosition {
     private final SubRenderer subRenderer;
     private boolean culled = true;
 
-    public final Quadtree collisionTree;
-
     public static final short CHUNK_SIZE = 16;
     public static final float CHUNK_WORLD_SIZE = CHUNK_SIZE * Tile.TILE_SIZE;
-    public static final IBoundSquare bound = () -> CHUNK_WORLD_SIZE;
 
     public Chunk(short chunkX, short chunkY, World world) {
         this.chunkX = chunkX;
         this.chunkY = chunkY;
         this.world = world;
         world.chunks.put(hashCode(), this);
-
-        this.collisionTree = new Quadtree(getX(), getY(), CHUNK_WORLD_SIZE, world);
 
         subRenderer = new SubRenderer();
         renderer.addRenderable(this);
@@ -125,8 +118,7 @@ public class Chunk implements IRenderable, IDebuggable, IPosition {
                 "tiles", tiles,
                 "nearbyChunks", nearbyChunks,
                 "culled", culled,
-                "subrenderer", subRenderer,
-                "collisionTree", collisionTree);
+                "subrenderer", subRenderer);
     }
 
     @Override

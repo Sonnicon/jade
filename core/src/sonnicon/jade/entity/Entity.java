@@ -2,16 +2,15 @@ package sonnicon.jade.entity;
 
 import sonnicon.jade.EventGenerator;
 import sonnicon.jade.Jade;
-import sonnicon.jade.content.Content;
 import sonnicon.jade.entity.components.Component;
-import sonnicon.jade.game.IPositionVelocity;
-import sonnicon.jade.game.actions.Actions;
-import sonnicon.jade.game.actions.CollisionMoveAction;
+import sonnicon.jade.game.IPosition;
+import sonnicon.jade.game.IPositionMoving;
 import sonnicon.jade.generated.EventTypes;
 import sonnicon.jade.util.*;
 import sonnicon.jade.world.Tile;
 import sonnicon.jade.world.World;
 
+import java.awt.geom.Point2D;
 import java.util.*;
 import java.util.stream.Stream;
 
@@ -20,27 +19,24 @@ import java.util.stream.Stream;
 @EventGenerator(id = "EntityComponentRemove", param = {Entity.class, Component.class}, label = {"entity", "component"})
 @EventGenerator(id = "EntityTraitAdd", param = {Entity.class, Traits.Trait.class}, label = {"entity", "trait"})
 @EventGenerator(id = "EntityTraitRemove", param = {Entity.class, Traits.Trait.class}, label = {"entity", "trait"})
-@EventGenerator(id = "EntityMove", param = {Entity.class}, label = {"entity"})
-@EventGenerator(id = "EntityMoveTile", param = {Entity.class, Tile.class, Tile.class}, label = {"entity", "from", "dest"})
-public class Entity implements ICopyable, IComparable, IDebuggable, IPositionVelocity {
+//Note: This does not fire on dynamic physics bodies (they just move too darn much)
+@EventGenerator(id = "EntityMove", param = {Entity.class, IPosition.class, IPosition.class},
+        label = {"entity", "from", "to"})
+public class Entity implements ICopyable, IComparable, IDebuggable, IPositionMoving {
     public HashMap<Class<? extends Component>, Component> components;
-    public Traits traits;
-    public final int id;
+    protected Traits traits;
+    protected final int id;
+    protected IPositionMoving positionProvider = Point.NAN.copy();
     private static int nextId = 1;
 
     public final Events events = new Events();
-
-    protected float x = Float.NaN;
-    protected float y = Float.NaN;
-    protected float r = Float.NaN;
-    protected float vx = 0f;
-    protected float vy = 0f;
-    protected float vr = 0f;
 
     public Entity() {
         components = new HashMap<>();
         traits = new Traits();
         id = nextId++;
+
+        events.register((EventTypes.EntityMoveEvent) Entity::handleEntityMoveEvent);
     }
 
     public Entity(Component... components) {
@@ -229,44 +225,15 @@ public class Entity implements ICopyable, IComparable, IDebuggable, IPositionVel
         return true;
     }
 
-    public void moveTo(float x, float y, float r) {
-        Tile tileBefore = getTile();
-        this.x = x;
-        this.y = y;
-        this.r = r;
-
-        Tile tileAfter = getTile();
-        if (tileBefore != tileAfter) {
-            if (tileBefore != null) {
-                tileBefore.entities.remove(this);
-            }
-            if (tileAfter != null) {
-                tileAfter.entities.add(this);
-            }
-            EventTypes.EntityMoveTileEvent.handle(events, this, tileBefore, tileAfter);
-        }
-
-        EventTypes.EntityMoveEvent.handle(events, this);
-    }
-
     @Override
-    public float getX() {
-        return x;
-    }
+	public void moveTo(World world, float x, float y, float r) {
+		World fromWorld = world;
+        float fromX = this.getX();
+        float fromY = this.getY();
+        float fromR = this.getR();
 
-    @Override
-    public float getY() {
-        return y;
-    }
-
-    public float getR() {
-        return r;
-    }
-
-    @Override
-    public World getWorld() {
-        //todo
-        return Content.world;
+        positionProvider.moveTo(world, x, y, r);
+        events.handle(EventTypes.EntityMoveEvent.class, this, Point.at(fromWorld, fromX, fromY, fromR), this);
     }
 
     @Override
@@ -277,8 +244,7 @@ public class Entity implements ICopyable, IComparable, IDebuggable, IPositionVel
                 "id", id,
                 "events", events,
                 "getX", getX(), "getY", getY(), "getR", getR(),
-                "getVelocityX", getVelocityX(), "getVelocityY", getVelocityY(), "getVelocityR", getVelocityR(),
-                "getAccelerationX", getAccelerationX(), "getAccelerationY", getAccelerationY(), "getAccelerationR", getAccelerationR());
+                "getTile", getTile());
     }
 
     @Override
@@ -289,62 +255,49 @@ public class Entity implements ICopyable, IComparable, IDebuggable, IPositionVel
     @Override
     public Map<Object, Runnable> debugActions() {
         return Utils.mapFrom(
-                "Move to null", (Runnable) () -> moveTo(Float.NaN, Float.NaN, Float.NaN),
-                "Move to camera", (Runnable) () -> moveTo(Jade.renderer.camera.position, 0f),
-                "Zero Velocity", (Runnable) () -> setVelocity(0f, 0f, 0f),
-                "Rotate 15 Clockwise", (Runnable) () -> moveBy(0f, 0f, 15f)
+                "Move to null", (Runnable) () -> moveTo(Point.NAN),
+                "Move to camera", (Runnable) () -> moveTo(getWorld(), Jade.renderer.camera.position, 0f),
+                "Rotate 15 Clockwise", (Runnable) () -> moveBy(0f, 0f, 15f),
+                "Snap to tile", (Runnable) () -> moveTo(getWorld(), getTile().getX(), getTile().getY(), getTile().getR())
         );
     }
 
     @Override
-    public float getVelocityX() {
-        return vx;
+    public float getX() {
+        return positionProvider.getX();
     }
 
     @Override
-    public float getVelocityY() {
-        return vy;
+    public float getY() {
+        return positionProvider.getY();
     }
 
     @Override
-    public float getVelocityR() {
-        return vr;
+    public float getR() {
+        return positionProvider.getR();
     }
 
     @Override
-    public void setVelocity(float x, float y, float z) {
-        this.vx = x;
-        this.vy = y;
-        this.vr = z;
+    public World getWorld() {
+        return positionProvider.getWorld();
     }
 
-    //todo interrupt when you change this?
-    //todo clean up
-    protected float ax = 0f;
-    protected float ay = 0f;
-    protected float ar = 0f;
-
-    public void setAcceleration(float x, float y, float r) {
-        Actions.actionsList.stream().filter(a -> a instanceof CollisionMoveAction)
-                .forEach(Actions.Action::interrupt);
-        this.ax = x;
-        this.ay = y;
-        this.ar = r;
+    public void setCollisionProvider(IPositionMoving newProvider) {
+        newProvider.moveTo(this.positionProvider);
+        this.positionProvider = newProvider;
     }
 
-    @Override
-    public float getAccelerationX() {
-        return ax;
-    }
+    protected void handleEntityMoveEvent(IPosition from, IPosition to) {
+        Tile tileFrom = from.getTile();
+        Tile tileTo = to.getTile();
 
-    @Override
-    public float getAccelerationY() {
-        return ay;
-    }
-
-    //todo interrupt when you change this?
-    @Override
-    public float getAccelerationR() {
-        return ar;
+        if (tileFrom != tileTo) {
+            if (tileFrom != null) {
+                tileFrom.entities.remove(this);
+            }
+            if (tileTo != null) {
+                tileTo.entities.add(this);
+            }
+        }
     }
 }

@@ -2,16 +2,13 @@ package sonnicon.jade.entity.components;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
+import com.badlogic.gdx.math.Vector2;
 import sonnicon.jade.Jade;
 import sonnicon.jade.content.Content;
 import sonnicon.jade.entity.Entity;
 import sonnicon.jade.entity.components.player.PlayerControlComponent;
-import sonnicon.jade.entity.components.world.CollisionComponent;
-import sonnicon.jade.game.Clock;
+import sonnicon.jade.entity.components.world.DynamicCollisionComponent;
 import sonnicon.jade.game.actions.Actions;
-import sonnicon.jade.game.actions.CollisionMoveAction;
-import sonnicon.jade.game.collision.CircleCollider;
-import sonnicon.jade.game.collision.RectangleCollider;
 import sonnicon.jade.graphics.IRenderable;
 import sonnicon.jade.graphics.RenderLayer;
 import sonnicon.jade.graphics.Textures;
@@ -43,30 +40,27 @@ public class DebugComponent extends Component implements IRenderable {
             numTexts = 0;
 
             Entity player = PlayerControlComponent.getEntity();
-            int s = player.getComponent(CollisionComponent.class).quadtrees.size();
-            writeText("Player Quadtrees: " + s, b);
-
             writeText("Player X: " + player.getX(), b);
             writeText("Player Y: " + player.getY(), b);
-            writeText("Player vX: " + player.getVelocityX(), b);
-            writeText("Player vY: " + player.getVelocityY(), b);
-            writeText("Player aX: " + player.getAccelerationX(), b);
-            writeText("Player aY: " + player.getAccelerationY(), b);
+            Vector2 currentVelocity = player.getComponent(DynamicCollisionComponent.class).body.getLinearVelocity();
+            writeText("Player vX: " + currentVelocity.x, b);
+            writeText("Player vY: " + currentVelocity.y, b);
 
-            writeText("[CMA]", b);
-            CollisionMoveAction cma = (CollisionMoveAction) Actions.actionsList.stream().filter(a -> a instanceof CollisionMoveAction).findAny().orElse(null);
-            writeText("active: " + (cma != null), b);
-            if (cma != null) {
-                writeText("progress: " + Math.round(cma.getProgressPercent() * 100f) + "% " + (Math.round(cma.getProgressTicks(Clock.getTickNum()) * 10f) / 10f) + "t", b);
-                writeText("deltaX: " + cma.getDeltaX(Clock.getTickNum()), b);
-                writeText("deltaY: " + cma.getDeltaY(Clock.getTickNum()), b);
-                float t = cma.getProgressTicks(Clock.getTickNum());
-                writeText("live velX: " + cma.getInterpVel(t, cma.vX, cma.aX), b);
-                writeText("live velY: " + cma.getInterpVel(t, cma.vY, cma.aY), b);
 
-                writeText("timeX: " + cma.getInterpTime(cma.vX, cma.aX), b);
-                writeText("timeY : " + cma.getInterpTime(cma.vY, cma.aY), b);
-            }
+//            writeText("[CMA]", b);
+//            CollisionMoveAction cma = (CollisionMoveAction) Actions.actionsList.stream().filter(a -> a instanceof CollisionMoveAction).findAny().orElse(null);
+//            writeText("active: " + (cma != null), b);
+//            if (cma != null) {
+//                writeText("progress: " + Math.round(cma.getProgressPercent() * 100f) + "% " + (Math.round(cma.getProgressTicks(Clock.getTickNum()) * 10f) / 10f) + "t", b);
+//                writeText("deltaX: " + cma.getDeltaX(Clock.getTickNum()), b);
+//                writeText("deltaY: " + cma.getDeltaY(Clock.getTickNum()), b);
+//                float t = cma.getProgressTicks(Clock.getTickNum());
+//                writeText("live velX: " + cma.getInterpVel(t, cma.vX, cma.aX), b);
+//                writeText("live velY: " + cma.getInterpVel(t, cma.vY, cma.aY), b);
+//
+//                writeText("timeX: " + cma.getInterpTime(cma.vX, cma.aX), b);
+//                writeText("timeY : " + cma.getInterpTime(cma.vY, cma.aY), b);
+//            }
             writeText("", b);
             writeText("Actions:", b);
             for (Actions.Action a : Actions.actionsList) {
@@ -112,23 +106,7 @@ public class DebugComponent extends Component implements IRenderable {
 
         SpriteBatch b = (SpriteBatch) batch;
 
-        CollisionComponent c = entity.getComponent(CollisionComponent.class);
-        if (c != null) {
-
-            if (c.collider instanceof CircleCollider) {
-                CircleCollider col = (CircleCollider) c.collider;
-                b.draw(Textures.atlasFindRegion("debug-boundCircle"),
-                        col.getX() - col.getRadius(), col.getY() - col.getRadius(),
-                        col.getRadius() * 2f, col.getRadius() * 2f);
-            } else if (c.collider instanceof RectangleCollider) {
-                RectangleCollider col = (RectangleCollider) c.collider;
-                b.draw(Textures.atlasFindRegion("debug-boundSquare"),
-                        col.getX() - col.getWidth() / 2f, col.getY() - col.getHeight() / 2f,
-                        col.getWidth(), col.getHeight(), col.getR());
-            }
-
-
-        }
+        DynamicCollisionComponent c = entity.getComponent(DynamicCollisionComponent.class);
 
         if (entity.hasComponent(PlayerControlComponent.class) && layer == RenderLayer.gui) {
 

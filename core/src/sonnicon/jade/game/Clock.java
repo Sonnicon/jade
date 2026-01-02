@@ -1,5 +1,6 @@
 package sonnicon.jade.game;
 
+import sonnicon.jade.content.Content;
 import sonnicon.jade.game.actions.Actions;
 
 import java.util.ArrayList;
@@ -61,6 +62,11 @@ public class Clock {
         phase = ClockPhase.frame;
         onFrameList.forEach(t -> t.onFrame(delta));
         phase = ClockPhase.none;
+
+        //todo
+        if (Gamestate.getState() == Gamestate.State.ingame) {
+            Content.world.physicsWorld.step(delta, 4, 4);
+        }
 
         // Ticks
         if (advanceTo > tickNum) {

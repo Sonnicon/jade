@@ -24,7 +24,7 @@ public interface IPosition {
      * @return Tile containing center of this object.
      */
     default Tile getTile() {
-        if (Float.isNaN(getX()) || Float.isNaN(getY())) {
+        if (getWorld() == null || Float.isNaN(getX()) || Float.isNaN(getY())) {
             return null;
         } else {
             return getWorld().getTile((int) (getX() / Tile.TILE_SIZE), (int) (getY() / Tile.TILE_SIZE));

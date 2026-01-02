@@ -18,7 +18,7 @@ public class Tile implements IDebuggable, IPosition {
      */
     public final Chunk chunk;
     /**
-     * Entities with center within this tile.
+     * Static entities with center within this tile.
      */
     public final HashSet<Entity> entities;
     /**

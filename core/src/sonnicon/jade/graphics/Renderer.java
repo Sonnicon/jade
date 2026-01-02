@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import sonnicon.jade.EventGenerator;
@@ -43,6 +44,9 @@ public class Renderer implements IDebuggable {
     private final LinkedList<IRenderable> renderFullList;
     private final SubRenderer subRenderer;
 
+    //todo remove
+    private Box2DDebugRenderer box2DDebugRenderer = new Box2DDebugRenderer();
+
     public Renderer() {
         subRenderer = new SubRenderer();
         renderFullList = new LinkedList<>();
@@ -60,6 +64,7 @@ public class Renderer implements IDebuggable {
 
             GraphicsBatch batch = layer.batch;
             boolean cached = (batch instanceof CachedDrawBatch) && !((CachedDrawBatch) batch).invalidated;
+            cached = false;
             if (cached) {
                 // Cached things get flushed
                 batch.flush();
@@ -71,6 +76,10 @@ public class Renderer implements IDebuggable {
             }
 
             layer.end();
+        }
+
+        if (Gamestate.getState() == Gamestate.State.ingame) {
+            box2DDebugRenderer.render(Content.world.physicsWorld, camera.combined);
         }
     }
 

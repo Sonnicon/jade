@@ -4,105 +4,107 @@ import com.badlogic.gdx.math.MathUtils;
 import sonnicon.jade.entity.Entity;
 import sonnicon.jade.entity.components.Component;
 import sonnicon.jade.generated.EventTypes;
+import sonnicon.jade.world.World;
 
 public class PositionRelativeComponent extends Component {
-    protected float x = 0f;
-    protected float y = 0f;
-    protected float r = 0f;
+	//todo does this even still work
+	protected float x = 0f;
+	protected float y = 0f;
+	protected float r = 0f;
 
-    protected Entity binding;
-    // Kept inactive while component is not assigned to an entity
-    protected EventTypes.EntityMoveEvent onBindingMove = ignored -> onBindingMoved();
-    protected EventTypes.EntityMoveEvent onEntityMove = ignored -> onEntityMoved();
+	protected Entity binding;
+	// Kept inactive while component is not assigned to an entity
+	protected EventTypes.EntityMoveEvent onBindingMove = (_1, _2, _3) -> onBindingMoved();
+	protected EventTypes.EntityMoveEvent onEntityMove = (_1, _2, _3) -> onEntityMoved();
 
-    private float lastEntityX;
-    private float lastEntityY;
-    private float lastEntityR;
+	private float lastEntityX;
+	private float lastEntityY;
+	private float lastEntityR;
 
-    @Override
-    public void addToEntity(Entity entity) {
-        super.addToEntity(entity);
-        if (binding != null) {
-            binding.events.register(onBindingMove);
-            onBindingMoved();
-        }
-        entity.events.register(onEntityMove);
-    }
+	@Override
+	public void addToEntity(Entity entity) {
+		super.addToEntity(entity);
+		if (binding != null) {
+			binding.events.register(onBindingMove);
+			onBindingMoved();
+		}
+		entity.events.register(onEntityMove);
+	}
 
-    @Override
-    public void removeFromEntity(Entity entity) {
-        super.removeFromEntity(entity);
-        if (binding != null) {
-            binding.events.unregister(onBindingMove);
-        }
-        entity.events.unregister(onEntityMove);
-    }
+	@Override
+	public void removeFromEntity(Entity entity) {
+		super.removeFromEntity(entity);
+		if (binding != null) {
+			binding.events.unregister(onBindingMove);
+		}
+		entity.events.unregister(onEntityMove);
+	}
 
-    public PositionRelativeComponent bindToEntity(Entity newBound) {
-        // Unregister from previous
-        if (binding != null) {
-            binding.events.unregister(onBindingMove);
-        }
+	public PositionRelativeComponent bindToEntity(Entity newBound) {
+		// Unregister from previous
+		if (binding != null) {
+			binding.events.unregister(onBindingMove);
+		}
 
-        // Register to new
-        this.binding = newBound;
-        if (entity != null) {
-            binding.events.register(onBindingMove);
-            onBindingMoved();
-        }
-        return this;
-    }
+		// Register to new
+		this.binding = newBound;
+		if (entity != null) {
+			binding.events.register(onBindingMove);
+			onBindingMoved();
+		}
+		return this;
+	}
 
-    protected void onBindingMoved() {
-        if (binding == null || entity == null) return;
+	protected void onBindingMoved() {
+		if (binding == null || entity == null) return;
 
-        float bindingRotation = binding.getR();
-        float sin = MathUtils.sinDeg(bindingRotation);
-        float cos = MathUtils.cosDeg(bindingRotation);
+		float bindingRotation = binding.getR();
+		float sin = MathUtils.sinDeg(bindingRotation);
+		float cos = MathUtils.cosDeg(bindingRotation);
 
-        float newX = binding.getX() + (x * cos + y * sin);
-        float newY = binding.getY() + (x * -sin + y * cos);
-        float newR = bindingRotation + r;
+		float newX = binding.getX() + (x * cos + y * sin);
+		float newY = binding.getY() + (x * -sin + y * cos);
+		float newR = bindingRotation + r;
 
-        lastEntityX = newX;
-        lastEntityY = newY;
-        lastEntityR = newR;
-        entity.moveTo(newX, newY, newR);
-    }
+		lastEntityX = newX;
+		lastEntityY = newY;
+		lastEntityR = newR;
+		entity.moveTo(binding.getWorld(), newX, newY, newR);
+	}
 
-    protected void onEntityMoved() {
-        if (binding == null || entity == null) return;
+	protected void onEntityMoved() {
+		if (binding == null || entity == null) return;
 
-        float bindingRotation = binding.getR();
-        float sin = MathUtils.sinDeg(bindingRotation);
-        float cos = MathUtils.cosDeg(bindingRotation);
+		float bindingRotation = binding.getR();
+		float sin = MathUtils.sinDeg(bindingRotation);
+		float cos = MathUtils.cosDeg(bindingRotation);
 
-        float eX = entity.getX();
-        float eY = entity.getY();
-        float eRotation = entity.getR();
+		float eX = entity.getX();
+		float eY = entity.getY();
+		float eRotation = entity.getR();
 
-        //todo get rid of this
-        if (eX == lastEntityX && eY == lastEntityY && eRotation == lastEntityR) return;
+		//todo get rid of this
+		if (eX == lastEntityX && eY == lastEntityY && eRotation == lastEntityR) return;
 
-        this.x = (eX * cos + eY * -sin) - binding.getX();
-        this.y = (eX * sin + eY * cos) - binding.getY();
-        this.r = eRotation - bindingRotation;
+		this.x = (eX * cos + eY * -sin) - binding.getX();
+		this.y = (eX * sin + eY * cos) - binding.getY();
+		this.r = eRotation - bindingRotation;
 
-    }
+	}
 
-    public float getOffsetX() {
-        return x;
-    }
+	public float getOffsetX() {
+		return x;
+	}
 
-    public float getOffsetY() {
-        return y;
-    }
+	public float getOffsetY() {
+		return y;
+	}
 
-    public float getOffsetR() {
-        return r;
-    }
+	public float getOffsetR() {
+		return r;
+	}
 
-    public Entity getBinding() {
-        return binding;
-    }
+	public Entity getBinding() {
+		return binding;
+	}
 }

@@ -3,11 +3,11 @@ package sonnicon.jade;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import com.badlogic.gdx.physics.box2d.Box2D;
 import sonnicon.jade.content.Content;
 import sonnicon.jade.game.Clock;
 import sonnicon.jade.game.Gamestate;
 import sonnicon.jade.game.actions.Actions;
-import sonnicon.jade.game.collision.Collisions;
 import sonnicon.jade.graphics.Renderer;
 import sonnicon.jade.graphics.Textures;
 import sonnicon.jade.gui.Gui;
@@ -27,7 +27,8 @@ public class Jade extends ApplicationAdapter {
         Gui.init();
         Content.init();
         Actions.init();
-        Collisions.init();
+//        Collisions.init();
+        Box2D.init();
 
         Gamestate.setState(Gamestate.State.menu);
     }

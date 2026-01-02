@@ -9,12 +9,14 @@ import space.earlygrey.shapedrawer.ShapeDrawer;
 
 public enum RenderLayer {
     // Floor, bottom layer of everything
-    floor(new StaticTerrainSpriteBatch(), () -> {
+    floor(new SpriteBatch(), () -> {
+//    floor(new StaticTerrainSpriteBatch(), () -> {
         Content.viewOverlay.start();
     }, null),
 
     // Static objects that don't have perspective
-    terrainBottom(new StaticTerrainSpriteBatch()),
+//    terrainBottom(new StaticTerrainSpriteBatch()),
+    terrainBottom(new SpriteBatch()),
 
     // Perspective sides of terrain
     terrainSides(new SideTerrainSpriteBatch(), false),

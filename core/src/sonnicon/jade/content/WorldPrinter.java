@@ -1,14 +1,14 @@
 package sonnicon.jade.content;
 
+import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.PolygonShape;
 import sonnicon.jade.entity.Entity;
-import sonnicon.jade.entity.Traits;
 import sonnicon.jade.entity.components.DebugComponent;
 import sonnicon.jade.entity.components.graphical.ChunkDrawComponent;
 import sonnicon.jade.entity.components.graphical.FowDrawComponent;
 import sonnicon.jade.entity.components.graphical.WallDrawComponent;
-import sonnicon.jade.entity.components.world.CollisionComponent;
-import sonnicon.jade.entity.components.world.TileTraitComponent;
-import sonnicon.jade.game.collision.RectangleCollider;
+import sonnicon.jade.entity.components.world.DynamicCollisionComponent;
+import sonnicon.jade.entity.components.world.StaticCollisionComponent;
 import sonnicon.jade.graphics.RenderLayer;
 import sonnicon.jade.graphics.TextureSet;
 import sonnicon.jade.world.Tile;
@@ -16,6 +16,12 @@ import sonnicon.jade.world.Tile;
 public class WorldPrinter {
     private static final TextureSet wallTextures = new TextureSet("debug");
     private static final TextureSet floorTextures = new TextureSet("debug2");
+
+    private static final PolygonShape WALL_SHAPE = new PolygonShape();
+
+    static {
+        WALL_SHAPE.setAsBox(Tile.HALF_TILE_SIZE, Tile.HALF_TILE_SIZE);
+    }
 
     public static Entity printFloorEntity(Tile location) {
         Entity floorEntity = new Entity();
@@ -31,10 +37,12 @@ public class WorldPrinter {
         wallEntity.addComponents(
                 new DebugComponent(),
                 new WallDrawComponent(wallTextures),
-                new FowDrawComponent(),
-                new CollisionComponent(new RectangleCollider(16f)),
-                new TileTraitComponent(Traits.Trait.blockMovement)
+                new FowDrawComponent()
         );
+
+        StaticCollisionComponent collisionComponent = new StaticCollisionComponent().setup(WALL_SHAPE, null);
+        wallEntity.addComponents(collisionComponent);
+
         wallEntity.moveTo(location);
         return wallEntity;
     }
@@ -42,9 +50,15 @@ public class WorldPrinter {
     public static Entity printRedboxEntity(Tile location) {
         Entity redboxEntity = new Entity();
         redboxEntity.addComponents(
-                new ChunkDrawComponent(new TextureSet("debug-redbox"), 96f, 16f, RenderLayer.objects),
-                new CollisionComponent(new RectangleCollider(96f, 16f))
+                new ChunkDrawComponent(new TextureSet("debug-redbox"), 96f, 16f, RenderLayer.objects)
         );
+
+        PolygonShape shape = new PolygonShape();
+        shape.setAsBox(48f, 8f);
+        StaticCollisionComponent collisionComponent = new StaticCollisionComponent().setup(shape, null);
+        redboxEntity.addComponents(collisionComponent);
+//        shape.dispose();
+
         redboxEntity.moveTo(location);
         redboxEntity.moveBy(0f, 0f, 45f);
         return redboxEntity;

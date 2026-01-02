@@ -1,6 +1,5 @@
 package sonnicon.jade.world.pathfinder;
 
-import sonnicon.jade.entity.Traits;
 import sonnicon.jade.util.Consumer2;
 import sonnicon.jade.util.Pathfinder;
 import sonnicon.jade.world.Tile;
@@ -18,10 +17,10 @@ public class TilePathfinder extends Pathfinder<Tile> {
     @Override
     public void allAdjacent(Tile from, Consumer2<Tile, Float> cons) {
         from.allNearbyRound((Tile other, Byte dir) -> {
-            if (!other.traits.hasTrait(Traits.Trait.blockMovement)) {
-                boolean dirIsDiagonal = (dir & (dir - 1)) > 0;
-                cons.apply(other, dirIsDiagonal ? 1.414f : 1f);
-            }
+//            if (!other.traits.hasTrait(Traits.Trait.blockMovement)) {
+            boolean dirIsDiagonal = (dir & (dir - 1)) > 0;
+            cons.apply(other, dirIsDiagonal ? 1.414f : 1f);
+//            }
         });
     }
 

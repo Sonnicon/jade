@@ -47,7 +47,7 @@ public class ViewOverlay implements IRenderable, IDebuggable, IPositionMoving {
     }
 
     @Override
-    public void moveTo(float x, float y, float r) {
+    public void moveTo(World world, float x, float y, float r) {
         this.x = x;
         this.y = y;
     }
